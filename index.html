@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Student Registry App</title>
+
+  <style>
+    body { 
+      font-family: 'Segoe UI', sans-serif; 
+      background-color: #f0f8ff; 
+      padding: 20px; 
+      display: flex; 
+      justify-content: center; 
+    }
+
+    form { 
+      background: white; 
+      padding: 30px; 
+      border-radius: 10px; 
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
+      width: 100%;
+      max-width: 450px; 
+    }
+
+    h1 { text-align: center; color: #333; margin-bottom: 5px;}
+    h3 { border-bottom: 2px solid #28a745; color: #28a745; margin-top: 20px; padding-bottom: 5px; }
+    label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
+
+    input { 
+      width: 100%; 
+      padding: 8px; 
+      margin-top: 5px; 
+      box-sizing: border-box; 
+      border: 1px solid #ccc; 
+      border-radius: 4px; 
+    }
+
+    button { 
+      width: 100%; 
+      margin-top: 25px; 
+      background-color: #28a745; 
+      color: white; 
+      padding: 12px; 
+      border: none; 
+      border-radius: 4px; 
+      cursor: pointer; 
+      font-size: 16px; 
+      font-weight: bold;
+    }
+
+    button:hover { background-color: #218838; }
+    button:disabled { background-color: #cccccc; cursor: not-allowed; }
+
+    #status { text-align: center; margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div>
+    <h1>🎓 Student Registration</h1>
+    <form id="demoForm">
+      
+      <h3>1. Personal Details (Bio)</h3>
+      <label>Full Name:</label> 
+      <input type="text" id="name" required placeholder="Timothy Udeh">
+      
+      <label>Age:</label> 
+      <input type="number" id="age" required placeholder="25">
+      
+      <label>Sex:</label> 
+      <input type="text" id="sex" required placeholder="Male/Female">
+
+      <h3>2. Contact Info (Address)</h3>
+      <label>Email:</label> 
+      <input type="email" id="email" required placeholder="tim@example.com">
+      
+      <label>Phone Number:</label> 
+      <input type="text" id="phone" placeholder="080...">
+
+      <label>House Number:</label> 
+      <input type="text" id="house_number" placeholder="No. 10">
+
+      <label>State:</label> 
+      <input type="text" id="state" placeholder="Lagos">
+
+      <h3>3. Education (Qualifications)</h3>
+      <label>Primary School:</label> 
+      <input type="text" id="primary_school" placeholder="Grace Primary">
+
+      <label>Secondary School:</label> 
+      <input type="text" id="secondary_school" placeholder="Federal College">
+
+      <label>Tertiary Institution:</label> 
+      <input type="text" id="tertiary_school" placeholder="University Name">
+      
+      <button type="submit" id="saveBtn">Save Full Profile</button>
+    </form>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    document.getElementById("demoForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const statusBox = document.getElementById("status");
+      const btn = document.getElementById("saveBtn");
+
+      statusBox.innerText = "⏳ Saving to 3 Database Tables...";
+      statusBox.style.color = "orange";
+      btn.disabled = true;
+
+      const data = {
+        name: document.getElementById("name").value,
+        age: document.getElementById("age").value,
+        sex: document.getElementById("sex").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        house_number: document.getElementById("house_number").value,
+        state: document.getElementById("state").value,
+        primary_school: document.getElementById("primary_school").value,
+        secondary_school: document.getElementById("secondary_school").value,
+        tertiary_school: document.getElementById("tertiary_school").value
+      };
+
+      try {
+        const response = await fetch("http://localhost:3000/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          statusBox.innerText = "✅ Full Profile Saved Successfully!";
+          statusBox.style.color = "green";
+          document.getElementById("demoForm").reset();
+        } else {
+          statusBox.innerText = "❌ Error: " + (result.error || "Server Error");
+          statusBox.style.color = "red";
+        }
+
+      } catch (error) {
+        statusBox.innerText = "❌ Connection Failed: Is the server running?";
+        statusBox.style.color = "red";
+      }
+
+      btn.disabled = false;
+    });
+  </script>
+
+</body>
+</html>
